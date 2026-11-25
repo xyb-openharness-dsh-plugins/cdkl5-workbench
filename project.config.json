@@ -1,0 +1,17 @@
+{
+  "layoutMode": "business-first",
+  "description": "CDKL5 缺乏症患者与照护者的本机优先工作台：癫痫发作日志与药物调整、发育里程碑与视觉关注、睡眠与呼吸事件、康复训练与教育支持",
+  "businessWidth": 0.65,
+  "slug": "cdkl5-workbench",
+  "targetUsers": "患儿家长（代记主体）",
+  "title": "CDKL5 缺乏症患者与照护者工作台",
+  "repository": "https://github.com/xyb-openharness-dsh-plugins/cdkl5-workbench",
+  "packageName": "@xyb-community/cdkl5-workbench",
+  "scenario": "记录发作与用药、发育与视觉关注、睡眠，复诊前一页整理",
+  "completion": "复诊时能说清发作频次变化、用药调整与发育里程碑",
+  "coreFlow": [
+    "看板看今日要记与下次复诊",
+    "记录一次发作/里程碑/训练",
+    "复诊前生成整理页"
+  ]
+}
