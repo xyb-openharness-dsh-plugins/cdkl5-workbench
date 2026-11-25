@@ -848,6 +848,146 @@ try {
   check('R6', backB.counts.sz >= 0 && tri.sz >= 0, '切回 B 后三轨计数可读（' + backB.counts.sz + '/' + backB.counts.br + '/' + backB.counts.sl + '）',
     '切回 B 后计数读不到')
 
+  /* ---- A. 32 号 A1（宿主不滚 / 只有 .pv-body 滚）+ P14（36 号 §4.3 排版对齐）+ P15（A7 深链） ---- */
+  await setViewport(cdp, 1440, 900)
+  const panelOpen = await evaluate(cdp, `(function () {
+    window.__CDKL5_PROBE__.open('primer');
+    return new Promise(function (res) {
+      setTimeout(function () {
+        var ov = document.querySelector('.pv-overlay');
+        var p = document.querySelector('.pv-panel');
+        var r = p ? p.getBoundingClientRect() : null;
+        res({
+          visible: !!(ov && !ov.hidden && r && r.width >= 100 && r.height >= 100),
+          top: r ? r.top : 0, left: r ? r.left : 0, w: r ? r.width : 0, h: r ? r.height : 0
+        });
+      }, 420);
+    });
+  })()`)
+  check('A0', panelOpen.visible, '前置：概要整页真实可见（' + Math.round(panelOpen.w) + '×' + Math.round(panelOpen.h) + '）',
+    '面板没打开，后面的测量会量到隐藏元素（假通过风险）')
+
+  /* A1：真滚轮事件打在面板内，宿主的 window.scrollY 不许动，动的必须是 .pv-body */
+  await evaluate(cdp, `(function () { window.scrollTo(0, 0); })()`)
+  await sleep(150)
+  const wheelX = Math.round(panelOpen.left + panelOpen.w / 2)
+  const wheelY = Math.round(panelOpen.top + panelOpen.h / 2)
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: wheelX, y: wheelY, deltaX: 0, deltaY: 480 })
+  await sleep(420)
+  const scrollCheck = await evaluate(cdp, `(function () {
+    var body = document.querySelector('.pv-body');
+    return {
+      winY: window.scrollY,
+      bodyTop: body ? body.scrollTop : -1,
+      bodyScrollable: body ? body.scrollHeight > body.clientHeight : false,
+      overlayFixed: getComputedStyle(document.querySelector('.pv-overlay')).position
+    };
+  })()`)
+  check('A1a', scrollCheck.overlayFixed === 'fixed', '整页遮罩是 position:fixed（一层遮罩，背景不参与滚动）', '遮罩不是 fixed')
+  check('A1b', scrollCheck.bodyTop > 0, '滚轮滚的是 .pv-body（scrollTop=' + scrollCheck.bodyTop + '）', '滚轮没有滚到内容区')
+  check('A1c', scrollCheck.winY < 1, '宿主 window.scrollY 保持 0（背景没跟着滚）', '背景跟着滚了', String(scrollCheck.winY))
+
+  /* P14：36 号 §4.3 排版对齐 —— 三档宽度逐档量 rect */
+  const ALIGN = [
+    { w: 1440, h: 900, tag: '1440' },
+    { w: 900, h: 900, tag: '900' },
+    { w: 390, h: 844, tag: '390' }
+  ]
+  for (const vp of ALIGN) {
+    await setViewport(cdp, vp.w, vp.h)
+    await sleep(260)
+    const al = await evaluate(cdp, `(function () {
+      function R(el) { var r = el.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width, h: r.height }; }
+      var inner = document.querySelector('.pv-inner');
+      var lead = document.querySelector('.dp-lead');
+      var lis = Array.prototype.slice.call(document.querySelectorAll('.dp-points li'));
+      var tbl = document.querySelector('.dp-table');
+      var wrap = document.querySelector('.dp-table-wrap');
+      var src = document.querySelector('.dp-src');
+      var panel = document.querySelector('.pv-panel');
+      var pr = panel ? panel.getBoundingClientRect() : null;
+      var liRects = lis.slice(0, 8).map(R);
+      return {
+        visible: !!(pr && pr.width >= 100 && pr.height >= 100),
+        innerLeft: inner ? R(inner).l : -1,
+        lead: lead ? R(lead) : null,
+        li: liRects,
+        liCount: lis.length,
+        table: tbl ? R(tbl) : null,
+        src: src ? R(src) : null,
+        wrapOx: wrap ? getComputedStyle(wrap).overflowX : ''
+      };
+    })()`)
+    const texts = [al.lead].concat(al.li).filter(Boolean)
+    const lefts = texts.map((t) => Math.abs(t.l - al.innerLeft))
+    const rights = texts.map((t) => t.r)
+    const leftMax = Math.max.apply(null, lefts)
+    const rightSpread = Math.max.apply(null, rights) - Math.min.apply(null, rights)
+    const srcLeftOk = al.src ? Math.abs(al.src.l - al.innerLeft) <= 1 : false
+    const tableScrollable = al.wrapOx === 'auto' || al.wrapOx === 'scroll'
+    check('P14-' + vp.tag + 'a',
+      al.visible && leftMax <= 1 && srcLeftOk,
+      vp.tag + '：正文/列表/来源行与 .dp-inner 同左基线（最大偏差 ' + leftMax.toFixed(2) + 'px，来源行' +
+      (srcLeftOk ? '对齐' : '偏了') + '，量了 ' + (al.liCount) + ' 个列表项）',
+      vp.tag + '：左基线偏差 ' + leftMax.toFixed(2) + 'px（超过 1px）', JSON.stringify({ innerLeft: al.innerLeft, lead: al.lead }))
+    check('P14-' + vp.tag + 'b',
+      rightSpread <= 2,
+      vp.tag + '：文本类三类右边界极差 ' + rightSpread.toFixed(2) + 'px（≤2px）',
+      vp.tag + '：右边界极差 ' + rightSpread.toFixed(2) + 'px（超过 2px，抹布式换行）', JSON.stringify({ rights: rights.slice(0, 4) }))
+    check('P14-' + vp.tag + 'c',
+      !!al.table && tableScrollable,
+      vp.tag + '：表格允许超出容器但父级可横向滚动（overflow-x=' + al.wrapOx + '）',
+      vp.tag + '：表格没有可滚动父级（窄屏会把单元格压成逐字换行）', String(al.wrapOx))
+  }
+  await setViewport(cdp, 1440, 900)
+  await sleep(200)
+
+  /* P15：A7 带 #page= 的地址刷新后仍在该页 */
+  const deepUrl = FILE_URL + '#page=primer'
+  /* 2026-11-25 修探针假阴性（两处）：
+     ① 先回 about:blank 再进 deepUrl —— 否则"同文档只改 hash"的 Page.navigate 不会重载，
+        boot() 不重跑，所谓"刷新"根本没发生；
+     ② boot() 里用 setTimeout(…, 0) 才调 openFromHash，进页后要给渲染稳定时间，
+        否则快照里 hasSections=0、open=false。 */
+  await cdp.send('Page.navigate', { url: 'about:blank' })
+  await sleep(200)
+  await cdp.send('Page.navigate', { url: deepUrl })
+  await sleep(700)
+  const deepBoot = await waitFor(async () => {
+    const r = await evaluate(cdp, `(function () {
+      if (!window.__CDKL5_PROBE__) return null;
+      var ov = document.querySelector('.pv-overlay');
+      var title = document.querySelector('.pv-title');
+      var body = document.querySelector('.pv-body');
+      return {
+        marker: !!window.__CDKL5_PROBE__.marker,
+        open: !!(ov && !ov.hidden),
+        depth: window.__CDKL5_PROBE__.depth(),
+        title: title ? title.textContent.trim() : '',
+        hasSections: body ? body.querySelectorAll('.dp-section').length : 0,
+        hash: location.hash
+      };
+    })()`)
+    return r && r.marker ? r : null
+  }, { label: '深链 bootstrap' })
+  await sleep(500)
+  const deepNow = await evaluate(cdp, `(function () {
+    var ov = document.querySelector('.pv-overlay');
+    var title = document.querySelector('.pv-title');
+    var body = document.querySelector('.pv-body');
+    return {
+      open: !!(ov && !ov.hidden),
+      depth: window.__CDKL5_PROBE__.depth(),
+      title: title ? title.textContent.trim() : '',
+      hasSections: body ? body.querySelectorAll('.dp-section').length : 0,
+      hash: location.hash
+    };
+  })()`)
+  check('P15a', deepNow.open && deepNow.depth >= 1, '带 #page=primer 刷新后自动打开该整页（depth=' + deepNow.depth + '）', '深链刷新后没有打开',
+    JSON.stringify(deepNow))
+  check('P15b', /疾病概要/.test(deepNow.title) && deepNow.hasSections >= 4,
+    '深链打开的是同一页（标题「' + deepNow.title + '」，四段都在）', '深链打到了别的页或内容为空')
+
   /* ---- Z. 未捕获异常 / 二次零外链 ---- */
   const errs = cdp.events.filter((e) => e.method === 'Runtime.exceptionThrown')
   check('N2', errs.length === 0, '整轮没有未捕获的页面脚本异常', '页面出现 ' + errs.length + ' 条未捕获异常',

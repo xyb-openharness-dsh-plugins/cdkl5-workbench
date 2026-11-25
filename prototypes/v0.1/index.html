@@ -2025,6 +2025,10 @@ pre.out{ margin:0; padding:12px; border-radius:12px; background:var(--surface-2)
       for (var i = 0; i < stack.length; i++) {
         if (stack[i].key === key) { applyDepth(i + 1); return; }
       }
+      /* 2026-11-25 实测缺陷修复：原实现在"页面已加载、用户手动改地址栏 hash"时只做关闭/回退，
+         不会按新 hash 打开整页——冷启动能开（boot 里调 openFromHash），运行中改 hash 却打不开。
+         探针 P15 就是在这一条上判红的（不是误报）。这里补上"按 hash 打开"的分支。 */
+      if (routes[key]) { open(key); return; }
       applyDepth(0);
     }
     window.addEventListener('popstate', onPopState);

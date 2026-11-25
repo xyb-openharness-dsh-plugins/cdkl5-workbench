@@ -6,7 +6,7 @@
 | # | 硬约束（原话） | 验证动作（可复算） | 结果 |
 |---|---|---|---|
 | 1 | 不做诊断/处置 | `node scripts/probe-cdkl5-cdp.mjs` → **D1/D2/D3**（面板无 `<select>`、无 radio、发作表单无分型词）+ `node scripts/check-wording.mjs .`（8 条禁词 0 命中） | 通过 |
-| 2 | 禁词：建议治疗 / 可能复发 / 可以停药 / 无需就医 / 治愈率 | `node scripts/check-wording.mjs .` → 扫描 `prototypes/`、`lib/`、`public/` 共 4 个文件、8 条规则，**0 命中**；另以物理字符串搜索全仓（含 README、docs、research）确认 5 个词 0 处出现 | 通过 |
+| 2 | 禁词：建议治疗 / 可能复发 / 可以停药 / 无需就医 / 治愈率 | `node scripts/check-wording.mjs .` → 扫描 `prototypes/`、`lib/`、`public/` 共 4 个文件、8 条规则，**0 命中**；另以 ripgrep 搜全仓：5 个词**只在"禁词表本身"里出现**（`prompts/ZERO-TO-DEV.md`、`scripts/check-wording.mjs`、本文件、`docs/BRIEF.md` 的约束条目），**患者可见面（`prototypes/`）0 处** | 通过 |
 | 3 | 固定出口「这一句需要问你的医生」 | `node scripts/probe-cdkl5-cdp.mjs` → **X1/X2**（②③④ 页各一处）+ **P6**（概要页）+ **D18**（用药页）+ **D22**（摘要末尾） | 通过 |
 | 4 | 不复制指南正文；只引用病种名/目录编号/指南版本 | `research/SOURCES-LEDGER.md` §1 逐条登记"拿到了什么、只引用哪一层"；`primer-data.js` 里所有事实句均可回指 S01–S11；正文段落未整段搬运（只做条目级转述） | 通过（人工核对） |
 | 5 | 演示数据虚构标注 | 页面横幅 `演示数据` chip + `demo-data.js` 文件头声明 + `primer-data.js` 不含患者数据；CDP **B2**（两套档案来自 `CDKL5_DEMO`） | 通过 |
