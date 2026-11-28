@@ -23,7 +23,7 @@
  * ------------------------------------------------------------------
  */
 window.DISEASE_PRIMER = {
-  brand: '小癫宝 CdklPal（占位名）',
+  brand: '小激酶宝 Cdkl5Pal',
   name: 'CDKL5 缺乏症',
   en: 'CDKL5 deficiency disorder（CDD）· 目录序号 11 · 指南第 11 章（起始页 60）',
   updated: '2026-11-25',

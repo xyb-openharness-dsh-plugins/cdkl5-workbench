@@ -1,3 +1,5 @@
 - insert:
-    - id: cdkl5-workbench-main
+    - id: cdkl5-main
       name: "@xyb-community/cdkl5-workbench"
+      config:
+        root: !!js dshHomePath('cdkl5')

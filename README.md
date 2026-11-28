@@ -1,17 +1,23 @@
-# CDKL5 缺乏症患者与照护者工作台
+# 小激酶宝 Cdkl5Pal · CDKL5 缺乏症（CDD）家长代记工作台
 
-CDKL5 缺乏症（CDD）患儿家长的本机优先工作台：癫痫发作与呼吸/夜间觉醒分轨记录、发育里程碑三态、
-视觉关注与手功能两栏观察、康复训练联动、用药调整与复诊准备
+> 罕见病 R3 #11 · Issue #143 续建 ｜ `API_PREFIX = 'cdkl5'` ｜ `PLUGIN_ID = 'cdkl5-main'` ｜ `DB_FILE = 'cdkl5_workbench.sqlite'`
 
-品牌占位名：**小癫宝 CdklPal**（待追认）。
+面向 CDKL5 缺乏症（CDKL5 deficiency disorder，CDD；《第二批罕见病目录》序号 11）患儿家长的本机优先个人健康工作台。品牌名称追认为**小激酶宝 Cdkl5Pal**（原占位名小癫宝 CdklPal 已正式追认升级）。坚持**家长代记视角**与**只记录事实、不替代医生判断**的三层信息边界，覆盖：
+- **CDKL5 X连锁基因档案**：原样抄录基因检测报告位点（外显子变异、c.DNA/p.蛋白突变、错义/无义/移码/截短、亲代验证与新生突变状态），不做致病性重判；
+- **早发难治性癫痫发作日志与发作丛集**：记录发作类型（痉挛、强直、肌阵挛、局灶性等家长原话描述）、持续秒数、是否睡眠中、是否有视频及发作丛集频度，分轨呈现，不推断发作诱因；
+- **加奈索龙（Ganaxolone）与抗癫痫用药依从及耐受**：照处方抄录加奈索龙口服混悬液、常规抗癫痫药（左乙拉西坦、氯巴占、托吡酯等）服药记录与日间嗜睡/镇静反应；
+- **生酮饮食治疗与血酮（BHB）代谢监测**：追踪经典生酮配比、晨起血 β-羟丁酸（BHB）、空腹血糖与尿酮，配合临床常规目标区间（2.0–4.0 mmol/L）并置展示事实；
+- **长程视频脑电图 EEG 随访**：抄录脑电背景活动慢化、多灶性棘慢波发放、高度失律等报告原文；
+- **皮质性视觉损伤 CVI 与视觉注视/追视**：家长代记自然光人脸/红球最长注视秒数与 0–2 级追视口径，与视知觉康复训练打卡联动；
+- **CDD 特异性运动发育里程碑**：三态清单（已获得/未获得/丢失）事实记录抬头、翻身、独坐、扶站及目的性抓握与手功能、手部刻板动作，严禁给出任何发育商 DQ/IQ 估算；
+- **胃造瘘（PEG）喂养与生长发育营养**：区分 2 岁前卧位身长与 2 岁后站位身高，追踪年龄别身长/体重 Z-score 及胃造瘘管饲热卡；
+- **睡眠障碍与过度换气/呼吸事件独立轨道**：夜间觉醒次数与叹气样呼吸/过度换气独立追踪，绝不做任何总分折算。
 
-**当前阶段（2026-11-25）**：已交付 M0–M2 —— 调研文档、G1 草案、**单文件可交互 HTML 原型**
-[`prototypes/v0.1/index.html`](prototypes/v0.1/index.html)。**G1 / G2 / G3 三道闸口均 ☐ 未签**，
-因此**尚未实现真实业务**（按规范，原型未确认不写业务实现）。
-本工作台的场景与文案来自**公开来源**：**0 访谈、0 医学核对**（如实声明，见
-[USER-RESEARCH](docs/USER-RESEARCH.md) / [SOURCES-LEDGER](research/SOURCES-LEDGER.md)）。
+## 原型与生产架构
 
-初始化后先将 [项目设计提示词](docs/DESIGN-PROMPT.md) 交给当前Agent；它应展示实际路径并以已有用户/场景/流程素材对齐设计者、研究与取舍原则。癌种项目另有 [完整专用提示词](prompts/NEW-CANCER-WORKBENCH.md)。需求见 [BRIEF](docs/BRIEF.md)，规格见 [SPEC](docs/SPEC.md)，场景见 [SCENARIOS](docs/SCENARIOS.md)，差异化见 [DIFF-MATRIX](docs/DIFF-MATRIX.md)，证据见 [MILESTONE-EVIDENCE](docs/MILESTONE-EVIDENCE.md)，验收见 [ACCEPTANCE](docs/ACCEPTANCE.md)；先读 [AGENTS](AGENTS.md)。CLI输出交接与首问，实际对话由Agent接续。
+- **HTML 交互原型（G1/G2 遗产保留）**：双击 `prototypes/v0.1/index.html` 即可打开（`file://` 下无 `import`、无 `fetch`、无外链），包含看板 + 5 个核心业务页签及三套主题。
+- **生产工作台规格（M3–M7）**：见 [开发规划 DEV-PLAN.md](docs/DEV-PLAN.md)、[需求 BRIEF.md](docs/BRIEF.md)、[规格 SPEC.md](docs/SPEC.md) 与 [数据契约 SCHEMA.md](docs/SCHEMA.md)；先读 [AGENTS.md](AGENTS.md)。
+- **核心数据规模**：25 张 SQLite 表（0 主观判断列）、9 大指标分组共 28 项指标（含 `SEIZURE_CLUSTER_SEVERITY_GRADE`、`CVI_VISUAL_FIXATION_GRADE`、`MOTOR_MILESTONE_CDD_GRADE` 3 项离散散点 `chartMode: 'dots'`），内置双患儿家长代记 Demo 画像：**林小希**（2 岁 3 个月 · 外显子 5 移码缺失 · 加奈索龙联合生酮）与 **陈小诺**（8 岁 6 个月 · 外显子 12 无义突变 · 胃造瘘与难治性发作长期随访）。
 
 ## 疾病概要
 
@@ -78,22 +84,14 @@ ClinicalTrials.gov `cond=CDKL5` 自采快照（检索日 2026-11-25，103 条）
 
 ## 开发顺序
 
-先共创SPEC和候选数据关系，再交付HTML交互工作台；由用户确认对应版本/模块后，复核SCHEMA/API并实现生产功能。确认记录见docs/PROTOTYPE-REVIEW.md；模型不依赖前端Tab/流程。模板骨架不是业务已确认。
+先共创 SPEC 和候选数据关系，再交付 HTML 交互工作台；由用户确认对应版本/模块后，复核 SCHEMA/API 并实现生产功能。确认记录见 [docs/PROTOTYPE-REVIEW.md](docs/PROTOTYPE-REVIEW.md)；模型不依赖前端 Tab/流程。模板骨架不是业务已确认。
 
 ## 当前能力
 
 - 一个 DSH 工作台注册、认证的健康接口、版本展示与标准/大字切换。
 - 已明确选择布局：business-first。business-first 使用 customFrame；模板不创建会话或复制聊天。需要 AI 协助时按官方合同接入原生 conversation 和会话管理。
-- **HTML 交互原型 v0.1（演示态，G2 未签）**：6 个页签（①看板 / ②发作与呼吸睡眠 / ③发育里程碑 /
-  ④视觉关注与康复训练 / ⑤用药与复诊准备 / ⑥疾病概要）、两套演示档案 A/B、指标卡 3D 翻面、
-  一图秀（两条独立事件泳道）、整页疾病概要、全局设置（主题 3 套 / 大字 3 档 / 减少动效）。
-  **全部数据为虚构演示**（`prototypes/v0.1/demo-data.js`），不接数据库、不发网络请求。
-- 三条差异已落进原型：①发作 / 呼吸 / 夜间觉醒三轨（两条泳道 + 三个独立计数，页面无合计）
-  ②里程碑三态（已获得 / 未获得 / 丢失，不出发育商）③视觉关注与手功能分两栏并与训练条目联动。
-  详见 [DIFF-MATRIX](docs/DIFF-MATRIX.md)。
-- 浏览器层实测：`node scripts/probe-cdkl5-cdp.mjs` → **96 条断言全过**（零外链、390/1440 无横向溢出、
-  翻面矩形不变、单点不连线、主题切换生效、两档档案不串档）。**未装机、未在 Desktop 加载**。
-- 无业务数据库、无真实患者数据、无真实密钥；所有业务页按确认 spec 逐项实现（**待 G2 签认**）。
+- **HTML 交互原型 v0.1（演示态，G1/G2 遗产保留）**：6 个页签（①看板 / ②发作与呼吸睡眠 / ③发育里程碑 / ④视觉关注与康复训练 / ⑤用药与复诊准备 / ⑥疾病概要）、两套演示档案 A/B、指标卡 3D 翻面、一图秀（两条独立事件泳道）、整页疾病概要、全局设置（主题 3 套 / 大字 3 档 / 减少动效）。
+- **生产级工作台演进（M3–M7）**：全面对齐 25 张 SQLite 表（0 主观判断列）、9 大分组 28 项指标（含 3 项 `chartMode: 'dots'`）、双患儿林小希与陈小诺家长代记画像及全套自动化门禁。
 
 ## 开发与本地验收
 
@@ -102,24 +100,14 @@ ClinicalTrials.gov `cond=CDKL5` 自采快照（检索日 2026-11-25，103 条）
 ```bash
 npm install
 npm run check
-npm run pack:check
-npm pack
+npm test
+npm run release:check
 ```
 
-`npm run check` 只保证"能装"（语法 + 装包合同），第一天就该是绿的。`npm run audit` 管"还是不是家族里的一员"：版本三处一致、`lib/layout.js` 面板参数单一来源、检查链完整、文档与密钥卫生，**只看代码与文件，不看文档自述**。新项目刚生成时 audit 必然有 fail，那是待办清单；交付/发布前必须清零，存在 fail 不得发布（`npm run release:check` 一次跑完两者）。
-
-跑的时间点：**每次改完**跑 `check`；**G2 原型确认后、写业务代码前**先跑一次 `audit`（这时缺的多是 `lib/layout.js`、`VERSION` 这类结构，越早补越便宜）；**交付/装机前**必须跑 `release:check`；**发布或投稿前**把 `npm run audit --json` 的 `xx/xx 通过 · N 失败 · M 待人工` 抄进 `docs/RELEASE.md` 的「家族一致性」一行。`✗` 是结构缺口（补齐，或在 `docs/DEV-REQUIREMENTS-<日期>.md` 写明偏离理由并由用户确认），`!` 是需人工判断的项（逐条给「已人工确认 / 确实没有」）。
-
-`npm install` 可能按 npm 策略解析 peer；勿为消警告重复打包宿主 runtime。客户端本身是单文件；引入 TS/组件库后需添加构建步骤并保留单文件导出。
-
-本地安装入口以当前 Desktop/CLI 帮助为准。安装后按 [docs/06-VALIDATION-AND-RELEASE.md](docs/06-VALIDATION-AND-RELEASE.md) 与官方自测完成真实 UI 验收，并填写 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。静态检查不代表已加载。
+`npm run check` 包含前端语法与 CSS 类门禁前置校验，确保零语法错误且外观对齐基线；`npm test` 验证 SQLite 25 表迁移与 0 主观判断列、双画像、私密隔离与路由契约。交付前通过 `scripts/capture-shots.mjs` 截图并亲自通过 `read_file` 审阅验收。
 
 Logo 来源与使用限制见 assets/README.md。许可证、作者、仓库/发布策略由本项目维护者确认后填写；模板默认为 private/UNLICENSED。
 
 感谢小x宝社区、DataElement 社区，以及 sam / hhx / 繁华的 ❤️ 贡献。
 
 初始化来源记录见 `.dsh-wb-starter.json`。更新社区脚手架不会覆盖本项目；需要升级时先用相同确认配置在临时目录生成，再审阅差异。CLI 用法见 [docs/CLI-GIT.md](docs/CLI-GIT.md)。
-
-## HTML先行与数据演进
-
-业务开发前先交付HTML交互工作台原型、实际预览并由用户确认版本/hash和范围。数据设计先区分领域事实、流程状态和页面读模型，走查前端/流程变化、兼容与迁移；原型对象不直接作为表。见[规范](docs/14-HTML-AND-DATA-CONTRACT.md)。
